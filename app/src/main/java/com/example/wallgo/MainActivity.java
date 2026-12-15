@@ -52,7 +52,9 @@ public class MainActivity extends Activity {
         LinearLayout localControls=new LinearLayout(this);
         Button local=new Button(this);local.setText("同機雙人");localControls.addView(local,new LinearLayout.LayoutParams(0,-2,1));styleButton(local,0xffe6a63e);
         Button computer=new Button(this);computer.setText("對戰 AI");localControls.addView(computer,new LinearLayout.LayoutParams(0,-2,1));styleButton(computer,0xffdf7141);layout.addView(localControls);
-        Button soundButton=new Button(this);soundButton.setText("音效：開");styleButton(soundButton,0xff342c29);layout.addView(soundButton);soundButton.setOnClickListener(v->{soundOn=!soundOn;soundButton.setText(soundOn?"音效：開":"音效：關");});
+        LinearLayout infoControls=new LinearLayout(this);layout.addView(infoControls);
+        Button soundButton=new Button(this);soundButton.setText("音效：開");styleButton(soundButton,0xff342c29);infoControls.addView(soundButton,new LinearLayout.LayoutParams(0,-2,1));soundButton.setOnClickListener(v->{soundOn=!soundOn;soundButton.setText(soundOn?"音效：開":"音效：關");});
+        Button rulesButton=new Button(this);rulesButton.setText("規則說明");styleButton(rulesButton,0xff176849);infoControls.addView(rulesButton,new LinearLayout.LayoutParams(0,-2,1));rulesButton.setOnClickListener(v->startActivity(new android.content.Intent(this,RulesActivity.class)));
         lobbyTitle=new TextView(this);lobbyTitle.setTextSize(17);lobbyTitle.setTextColor(0xff211b19);lobbyTitle.setTypeface(null,1);layout.addView(lobbyTitle);
         lobbyScroll=new ScrollView(this);lobbyList=new LinearLayout(this);lobbyList.setOrientation(1);lobbyScroll.addView(lobbyList);layout.addView(lobbyScroll,new LinearLayout.LayoutParams(-1,(int)(150*getResources().getDisplayMetrics().density)));
         board=new Board();layout.addView(board,new LinearLayout.LayoutParams(-1,0,1));
