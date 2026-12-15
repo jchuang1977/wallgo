@@ -13,6 +13,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import org.eclipse.paho.client.mqttv3.*;
+import org.eclipse.paho.client.mqttv3.persist.MqttDefaultFilePersistence;
 import org.json.JSONObject;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
@@ -55,7 +56,7 @@ public class MainActivity extends Activity {
     private void playAction(boolean placement){if(!soundOn)return;if(placement)sounds.place();else{sounds.move();sounds.wall();}}
     private void startLocal(int chosenMode){close();mode=chosenMode;room="";session="";player=1;game=new Game();selected=-1;destination=-1;connected=false;refresh();}
     private void open(String r,boolean host){close();mode=0;room=r;player=host?1:2;game=new Game();session=host?UUID.randomUUID().toString():"";selected=-1;destination=-1;refresh();
-        try {mqtt=new MqttAsyncClient("tcp://broker.emqx.io:1883", "wallgo-"+id+"-"+System.nanoTime());
+        try {mqtt=new MqttAsyncClient("tcp://broker.emqx.io:1883", "wallgo-"+id+"-"+System.nanoTime(),new MqttDefaultFilePersistence(getFilesDir().getAbsolutePath()));
             mqtt.setCallback(new MqttCallbackExtended(){public void connectionLost(Throwable cause){runOnUiThread(()->{connected=false;refresh();});}public void connectComplete(boolean reconnect,String uri){if(reconnect)try{mqtt.subscribe(topic(),1);runOnUiThread(()->{connected=true;refresh();if(player==2)send("join",new JSONObject());});}catch(Exception e){error(e);}}public void deliveryComplete(IMqttDeliveryToken token){}public void messageArrived(String topic,MqttMessage msg){String payload=new String(msg.getPayload(),StandardCharsets.UTF_8);runOnUiThread(()->receive(payload));}});
             MqttConnectOptions options=new MqttConnectOptions();options.setAutomaticReconnect(true);options.setCleanSession(true);options.setConnectionTimeout(10);
             mqtt.connect(options,null,new IMqttActionListener(){public void onSuccess(IMqttToken t){try{mqtt.subscribe(topic(),1,null,new IMqttActionListener(){public void onSuccess(IMqttToken x){runOnUiThread(()->{connected=true;refresh();if(!host)send("join",new JSONObject());});}public void onFailure(IMqttToken x,Throwable e){error(e);}});}catch(Exception e){error(e);}}public void onFailure(IMqttToken t,Throwable e){error(e);}});
@@ -82,7 +83,7 @@ public class MainActivity extends Activity {
     private void refresh(){String label=mode==0?(room.isEmpty()?"建立房間或輸入房號加入":"房間 "+room+"｜"+(player==1?"紅方":"藍方")+"｜"+(connected?"已連線":"連線中／已斷線")):mode==1?"同機雙人":"對戰 AI｜你是紅方";
         if(mode!=0||!room.isEmpty())label+="\n"+(game.phase==2?"結束：紅 "+game.score[1]+"，藍 "+game.score[2]+"；"+(game.winner==0?"平手":game.winner==1?"紅方勝":"藍方勝"):game.phase==0?"放子：輪到"+(game.owner()==1?"紅":"藍"):"移動築牆：輪到"+(game.turn==1?"紅":"藍"));
         status.setText(label);board.invalidate();}
-    private void error(Throwable e){runOnUiThread(()->{connected=false;status.setText("連線失敗："+e.getMessage());});}
+    private void error(Throwable e){runOnUiThread(()->{connected=false;String detail=e.getMessage();if(e instanceof MqttException){MqttException mqttError=(MqttException)e;detail="MQTT "+mqttError.getReasonCode();if(mqttError.getCause()!=null)detail+="："+mqttError.getCause().getMessage();}status.setText("連線失敗："+detail);});}
     private void close(){if(mqtt!=null)try{mqtt.disconnectForcibly();mqtt.close();}catch(Exception ignored){}mqtt=null;connected=false;}
     @Override protected void onDestroy(){close();sounds.close();super.onDestroy();}
     private class Board extends View {
