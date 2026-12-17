@@ -1,4 +1,4 @@
-package com.example.wallgo;
+package com.jchuang1977.wallgo;
 
 import org.json.JSONArray;
 import org.json.JSONObject;

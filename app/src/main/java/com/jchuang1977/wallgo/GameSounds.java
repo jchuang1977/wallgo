@@ -1,4 +1,4 @@
-package com.example.wallgo;
+package com.jchuang1977.wallgo;
 
 import android.media.AudioAttributes;
 import android.media.AudioFormat;

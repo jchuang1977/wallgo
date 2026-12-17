@@ -1,5 +1,7 @@
 # Wall Go Android
 
+Android 套件識別與 Java namespace 為 `com.jchuang1977.wallgo`。專案使用 Android SDK Platform 36 編譯，目標 API 為 36，最低支援 API 23。
+
 雙人 Wall Go I，7×7 棋盤。首頁可選「同機雙人」、「對戰 AI」，也能透過公開 EMQX MQTT Broker `broker.emqx.io:1883` 連線。建立房間會產生隨機六碼房號；另一台裝置輸入房號加入。房號對應 `wallgo/v1/room/<房號>` 頻道。
 
 首頁的「等待玩家的房間」清單可一鍵加入。建立者透過 `wallgo/v1/lobby/<房號>` 定期發布保留訊息；第二位玩家加入後會撤下房間。清單僅顯示 45 秒內更新過的缺人房間，避免異常斷線留下的舊房間長期可見。公開 Broker 的訊息可能被其他人讀取或偽造，請勿把房號當成私密邀請。

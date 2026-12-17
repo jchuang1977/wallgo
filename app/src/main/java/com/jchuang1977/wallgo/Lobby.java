@@ -1,4 +1,4 @@
-package com.example.wallgo;
+package com.jchuang1977.wallgo;
 
 import android.app.Activity;
 import org.eclipse.paho.client.mqttv3.*;

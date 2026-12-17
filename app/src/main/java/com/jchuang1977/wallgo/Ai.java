@@ -1,4 +1,4 @@
-package com.example.wallgo;
+package com.jchuang1977.wallgo;
 
 import java.util.List;
 import java.util.Random;
