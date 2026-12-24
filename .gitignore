@@ -6,3 +6,5 @@ local.properties
 *.iml
 *.apk
 *.aab
+keystore.properties
+signing/*.p12

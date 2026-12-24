@@ -21,9 +21,9 @@ final class Lobby {
     boolean connected;
 
     static final class Room {
-        final String code, session;
+        final String code, session, name;
         final long updated;
-        Room(String code, String session, long updated) { this.code=code; this.session=session; this.updated=updated; }
+        Room(String code, String session, String name, long updated) { this.code=code; this.session=session; this.name=name; this.updated=updated; }
     }
 
     Lobby(Activity activity, Runnable changed) { this.activity=activity; this.changed=changed; }
@@ -53,8 +53,8 @@ final class Lobby {
         if(!topic.startsWith(TOPIC))return;
         String code=topic.substring(TOPIC.length());if(!code.matches("[0-9]{6}"))return;
         if(payload.length==0){rooms.remove(code);changed.run();return;}
-        try {JSONObject json=new JSONObject(new String(payload,StandardCharsets.UTF_8));String session=json.getString("session");long updated=json.getLong("updated");long age=System.currentTimeMillis()-updated;
-            if(!session.isEmpty()&&age>=-30000&&age<MAX_AGE_MS)rooms.put(code,new Room(code,session,updated));
+        try {JSONObject json=new JSONObject(new String(payload,StandardCharsets.UTF_8));String session=json.getString("session");String name=json.optString("name","玩家");long updated=json.getLong("updated");long age=System.currentTimeMillis()-updated;
+            if(!session.isEmpty()&&age>=-30000&&age<MAX_AGE_MS)rooms.put(code,new Room(code,session,name,updated));
             else rooms.remove(code);
         }catch(Exception ignored) {rooms.remove(code);}changed.run();
     }
@@ -63,9 +63,9 @@ final class Lobby {
         for(Room room:rooms.values())if(now-room.updated<MAX_AGE_MS)result.add(room);
         java.util.Collections.sort(result,(a,b)->Long.compare(b.updated,a.updated));return result;
     }
-    boolean publish(String code,String session,boolean open) {
+    boolean publish(String code,String session,String name,boolean open) {
         try {if(client==null||!client.isConnected())return false;
-            byte[] data=open?new JSONObject().put("session",session).put("updated",System.currentTimeMillis()).toString().getBytes(StandardCharsets.UTF_8):new byte[0];
+            byte[] data=open?new JSONObject().put("session",session).put("name",name).put("updated",System.currentTimeMillis()).toString().getBytes(StandardCharsets.UTF_8):new byte[0];
             client.publish(TOPIC+code,data,1,true);return true;
         }catch(Exception ignored){return false;}
     }

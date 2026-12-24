@@ -1,10 +1,10 @@
 # Wall Go Android
 
-Android 套件識別與 Java namespace 為 `com.jchuang1977.wallgo`。專案使用 Android SDK Platform 36 編譯，目標 API 為 36，最低支援 API 23。
+Android 套件識別與 Java namespace 為 `com.jchuang1977.wallgo`。專案使用 Android SDK Platform 36 編譯，目標 API 為 36，最低支援 API 24。
 
-雙人 Wall Go I，7×7 棋盤。首頁可選「同機雙人」、「對戰 AI」，也能透過公開 EMQX MQTT Broker `broker.emqx.io:1883` 連線。建立房間會產生隨機六碼房號；另一台裝置輸入房號加入。房號對應 `wallgo/v1/room/<房號>` 頻道。
+雙人 Wall Go I，7×7 棋盤。首頁可選「同機雙人」、「對戰 AI」，也能透過公開 EMQX MQTT Broker `broker.emqx.io:1883` 連線。建立房間可選公開或私人；公開房列在大廳並顯示房主名稱，私人房由房主設定六碼房號供對手輸入。房號對應 `wallgo/v1/room/<房號>` 頻道。
 
-首頁的「等待玩家的房間」清單可一鍵加入。建立者透過 `wallgo/v1/lobby/<房號>` 定期發布保留訊息；第二位玩家加入後會撤下房間。清單僅顯示 45 秒內更新過的缺人房間，避免異常斷線留下的舊房間長期可見。公開 Broker 的訊息可能被其他人讀取或偽造，請勿把房號當成私密邀請。
+玩家名稱會保存在本機，首頁以醒目按鈕編輯。建立房間與加入私人房分列；按「加入私人房」後才輸入六位數房號。首頁的「等待玩家的房間」清單可按房主名稱一鍵加入。建立者透過 `wallgo/v1/lobby/<房號>` 定期發布保留訊息；第二位玩家加入後會撤下房間。清單僅顯示 45 秒內更新過的缺人公開房。公開 Broker 的訊息可能被其他人讀取或偽造，請勿把房號當成私密邀請。
 網路房間在 App 前景時會保持螢幕喚醒；若建立者鎖定手機或離開 App，連線可能中斷，房間會在心跳逾時後從清單隱藏。
 
 在 Android Studio 開啟此資料夾，完成 Gradle 同步後執行 `app`。需有網路；`INTERNET` 權限已設定。
