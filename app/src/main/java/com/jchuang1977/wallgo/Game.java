@@ -64,18 +64,31 @@ final class Game {
         if (!adjacent || walls[edge]) return false;
         cells[from]=0; cells[to]=turn; walls[edge]=true; wallOwners[edge]=turn; step++;
         turn = 3-turn;
-        if (!canPlay(1) && !canPlay(2)) finish();
-        else if (!canPlay(turn)) turn=3-turn;
+        int[] regions=regionMasks();
+        boolean red=canPlay(1,regions), blue=canPlay(2,regions);
+        if (!red && !blue) finish();
+        else if (turn==1 ? !red : !blue) turn=3-turn;
         return true;
     }
-    boolean canPlay(int player) {
-        for(int i=0;i<49;i++) if(cells[i]==player && !reachable(i).isEmpty()) {
-            for(int to:reachable(i)) for(int n:neighbors(to)) if(!walls[wall(to,n)]) return true;
+    private int[] regionMasks() {
+        int[] masks=new int[49]; boolean[] seen=new boolean[49];
+        for(int i=0;i<49;i++) if(!seen[i]) {
+            ArrayDeque<Integer> queue=new ArrayDeque<>(); List<Integer> region=new ArrayList<>();
+            queue.add(i);seen[i]=true;int mask=0;
+            while(!queue.isEmpty()) {
+                int at=queue.remove();region.add(at);mask|=cells[at];
+                for(int n:neighbors(at)) if(!seen[n]&&!walls[wall(at,n)]) {seen[n]=true;queue.add(n);}
+            }
+            for(int at:region)masks[at]=mask;
         }
+        return masks;
+    }
+    private boolean canPlay(int player,int[] regions) {
+        for(int i=0;i<49;i++) if(cells[i]==player && regions[i]==3 && !reachable(i).isEmpty()) return true;
         return false;
     }
     void finish() {
-        phase=2;
+        phase=2;java.util.Arrays.fill(score,0);java.util.Arrays.fill(largest,0);
         boolean[] seen=new boolean[49];
         for(int i=0;i<49;i++) if(!seen[i]) {
             ArrayDeque<Integer> q=new ArrayDeque<>(); q.add(i); seen[i]=true;
@@ -89,6 +102,13 @@ final class Game {
         }
         winner=score[1]==score[2] ? Integer.compare(largest[1],largest[2]) : Integer.compare(score[1],score[2]);
         if(winner<0) winner=2;
+    }
+    String fingerprint() {
+        int h=java.util.Arrays.hashCode(cells);
+        h=31*h+java.util.Arrays.hashCode(walls);h=31*h+java.util.Arrays.hashCode(wallOwners);
+        h=31*h+step;h=31*h+phase;h=31*h+turn;h=31*h+winner;
+        h=31*h+java.util.Arrays.hashCode(score);h=31*h+java.util.Arrays.hashCode(largest);
+        return Integer.toHexString(h);
     }
     JSONObject json() throws Exception {
         JSONObject o=new JSONObject(); o.put("step",step);o.put("phase",phase);o.put("turn",turn);o.put("winner",winner);

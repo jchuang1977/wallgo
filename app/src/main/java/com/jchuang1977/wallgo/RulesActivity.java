@@ -28,11 +28,11 @@ public class RulesActivity extends Activity {
         section(page,"02","每回合先移動","點自己的棋子，再點灰點。可往上下左右走 0～2 格；走 2 格時可以轉彎。不能穿過棋子或牆。若至少能走 1 格，也可以選原格不移動。",0xff287bb5);
         section(page,"03","移動後一定要築牆","點所選目的格旁的半透明短線，蓋 1 道牆，這一回合才算完成。紅方築的牆是紅色、藍方築的是藍色；兩種牆都會擋住雙方。棋盤外圍也算牆。",0xffcc4241);
         section(page,"04","怎樣算自己的地盤？","牆把區域完全隔開後，如果區域裡只有你的棋子，整個區域的格數都算你的分數。沒有棋子的區域，或有雙方棋子的區域，通常不計分。",0xff287bb5);
-        section(page,"05","何時結束、誰贏？","雙方都沒有合法移動時，遊戲結束並計分。總格數較多者獲勝；同分就比較各自最大的一塊地盤，仍同分便是平局。若雙方棋子困在同一區且都不能動，各棋子所在格各算 1 分。",0xffcc4241);
+        section(page,"05","何時結束、誰贏？","所有棋子都被牆隔在各自的地盤，或混合區域中的棋子都不能動時，遊戲結束並計分。只有一種顏色的區域全算該方，空區不計分。困在同一區且都不能動的棋子各算自己所在的 1 格。總格數較多者獲勝，同分比較最大地盤，仍同分便是平局。",0xffcc4241);
 
         LinearLayout tip=new LinearLayout(this);tip.setOrientation(LinearLayout.VERTICAL);tip.setPadding(dp(16),dp(14),dp(16),dp(14));tip.setBackground(shape(0xffe7f0ec,14));page.addView(tip,spaced(16));
         tip.addView(text("照著畫面操作",19,0xff175b44,true));
-        tip.addView(text("放子：點灰點。\n對局：點自己的棋子 → 點可到達的灰點或原格 → 點半透明的牆。\n輪到你卻沒有棋子可移動時，系統會跳過你的回合。",16,ink,false),spaced(7));
+        tip.addView(text("放子：點灰點。\n對局：點自己的棋子 → 點可到達的灰點或原格 → 點半透明的牆。\n自己的棋子都已隔在獨有地盤，或混合區沒有棋子可移動時，系統會跳過你的回合。",16,ink,false),spaced(7));
 
         TextView note=text("目前 App 支援雙人 Wall Go I；同機、對戰 AI、網路房間都使用以上規則。",14,muted,false);page.addView(note,spaced(16));
         setContentView(scroll);
